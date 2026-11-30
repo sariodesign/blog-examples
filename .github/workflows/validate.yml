@@ -1,0 +1,71 @@
+name: Validate examples
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      dirs: ${{ steps.dirs.outputs.dirs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: dirs
+        name: Find changed example folders
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$base" ]; then
+            changed=$(ls -d */ 2>/dev/null | tr -d '/' || true)
+          else
+            changed=$(git diff --name-only "$base" HEAD | grep '/' | cut -d/ -f1 | sort -u | grep -v '^\.' || true)
+          fi
+          dirs=$(for d in $changed; do [ -f "$d/package.json" ] && echo "$d"; done | jq -R . | jq -sc .)
+          echo "dirs=${dirs:-[]}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: detect
+    if: needs.detect.outputs.dirs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJson(needs.detect.outputs.dirs) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        if: hashFiles(format('{0}/pnpm-lock.yaml', matrix.dir)) != ''
+        with:
+          version: 10
+      - uses: oven-sh/setup-bun@v2
+        if: hashFiles(format('{0}/bun.lock*', matrix.dir)) != ''
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile
+          elif ls bun.lock* >/dev/null 2>&1; then bun install --frozen-lockfile
+          elif [ -f package-lock.json ]; then npm ci
+          else echo "::error::Missing lockfile in ${{ matrix.dir }}"; exit 1; fi
+      - name: Build / test
+        run: |
+          pm=npm; [ -f pnpm-lock.yaml ] && pm=pnpm; ls bun.lock* >/dev/null 2>&1 && pm=bun
+          for s in build test; do
+            if node -e "process.exit(require('./package.json').scripts?.['$s']?0:1)"; then
+              echo "Running $s"; $pm run $s
+            fi
+          done
