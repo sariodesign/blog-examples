@@ -1,0 +1,21 @@
+---
+// Rendered on demand by the Worker on every request.
+export const prerender = false;
+
+import { env } from 'cloudflare:workers';
+import { GREETING } from 'astro:env/server';
+import Base from '../layouts/Base.astro';
+
+// KV binding declared in wrangler.jsonc. KV is eventually consistent:
+// fine for a demo counter, not for exact counts.
+const current = Number((await env.VISITS.get('count')) ?? '0') + 1;
+await env.VISITS.put('count', String(current));
+
+const country = Astro.request.cf?.country ?? 'unknown';
+---
+
+<Base title="Visits">
+  <h1>{GREETING}!</h1>
+  <p>This page has been rendered <strong>{current}</strong> times.</p>
+  <p>Your request came from: <code>{String(country)}</code>.</p>
+</Base>

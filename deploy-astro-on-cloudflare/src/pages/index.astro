@@ -1,0 +1,12 @@
+---
+// Prerendered at build time (default 'static' output): served as a plain
+// asset by Cloudflare, the Worker code never runs for this page.
+import Base from '../layouts/Base.astro';
+const builtAt = new Date().toISOString();
+---
+
+<Base title="Astro on Cloudflare">
+  <h1>Astro on Cloudflare Workers</h1>
+  <p>This page is static. It was built at <code>{builtAt}</code>.</p>
+  <p>The <a href="/visits">visits</a> page and <a href="/api/info">/api/info</a> are rendered on demand by the Worker.</p>
+</Base>

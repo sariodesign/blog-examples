@@ -1,0 +1,22 @@
+{
+  "name": "deploy-astro-on-cloudflare",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler types && astro dev",
+    "build": "wrangler types && astro build",
+    "preview": "astro build && astro preview",
+    "deploy": "astro build && wrangler deploy",
+    "check": "wrangler types && astro check"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.9",
+    "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3",
+    "wrangler": "4.169.1"
+  }
+}
