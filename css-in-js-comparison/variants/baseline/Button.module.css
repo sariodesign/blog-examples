@@ -1,0 +1,18 @@
+.button {
+  --accent: #4f46e5;
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: white; }
+.primary:hover { background: color-mix(in srgb, var(--accent) 85%, black); }
+.ghost { background: transparent; color: var(--accent); }
+.ghost:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.sm { padding: 4px 10px; font-size: 14px; }
+.md { padding: 8px 16px; font-size: 16px; }
