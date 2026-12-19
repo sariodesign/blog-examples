@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "typed-api-with-hono",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true }
+  // API_TOKEN is a secret: `.env` locally, `wrangler secret put API_TOKEN` in production.
+}
